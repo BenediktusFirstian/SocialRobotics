@@ -39,6 +39,7 @@ def handle_first_question(session):
 						keywords=keywords) #["yes", "definitely"])
     yield session.subscribe(on_keyword, "rie.dialogue.keyword.stream")
     yield session.call("rie.dialogue.keyword.stream")
+    yield sleep(15)
     yield session.call("rie.dialogue.keyword.clear")
     yield session.call("rie.dialogue.keyword.close")
  
@@ -48,8 +49,7 @@ def handle_second_question(session):
     question = "What word should you use to reject an offer?"
     answers = {"no": ["no", "No", "nope"]}
     answer = yield session.call("rie.dialogue.ask", question=question, answers=answers)
- 
-    sleep(15)
+    
     if answer == "no":
         yield session.call("rie.dialogue.say_animated", text="Correct!")
         yield session.call("rom.optional.behavior.play", name="BlocklyHappy")
