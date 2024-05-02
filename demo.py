@@ -6,6 +6,7 @@ from autobahn.twisted.util import sleep
 @inlineCallbacks
 def main(session, details):
     yield handle_first_question(session)
+    yield handle_x_question(session)
     yield handle_second_question(session)
     yield handle_third_question(session)
     yield handle_fourth_question(session)
@@ -42,6 +43,36 @@ def handle_first_question(session):
     yield sleep(15)
     yield session.call("rie.dialogue.keyword.clear")
     yield session.call("rie.dialogue.keyword.close")
+
+def handle_x_question(session):
+    global sess
+    sess = session
+    question = "Lets try a harder one, what is the past tense of eat?"
+    keywords = ["ate", "8", "eight", "eyt"]
+    @inlineCallbacks
+    def on_keyword(frame):
+        global sess
+        c = frame["data"]["body"]["certainty"]
+        print("certainty ",c, ": ",frame)
+        if ("certainty" in frame["data"]["body"] and
+			frame["data"]["body"]["certainty"] > 0.45):
+                yield sess.call("rie.dialogue.say_animated",
+						text="Good job, the past tense is ate!")
+                yield sess.call("rom.optional.behavior.play", name="BlocklyHappy")
+        else:
+             yield sess.call("rie.dialogue.say_animated",
+						text="You were wrong!")
+    yield session.call("rie.dialogue.config.language", lang="en")
+    yield session.call("rie.dialogue.keyword.language", lang="en")
+    yield session.call("rie.dialogue.say_animated",
+						text=question)
+    yield session.call("rie.dialogue.keyword.add",
+						keywords=keywords) #["yes", "definitely"])
+    yield session.subscribe(on_keyword, "rie.dialogue.keyword.stream")
+    yield session.call("rie.dialogue.keyword.stream")
+    yield sleep(15)
+    yield session.call("rie.dialogue.keyword.clear")
+    yield session.call("rie.dialogue.keyword.close")
  
  
 @inlineCallbacks
@@ -49,7 +80,7 @@ def handle_second_question(session):
     question = "What word should you use to reject an offer?"
     answers = {"no": ["no", "No", "nope"]}
     answer = yield session.call("rie.dialogue.ask", question=question, answers=answers)
-    
+
     if answer == "no":
         yield session.call("rie.dialogue.say_animated", text="Correct!")
         yield session.call("rom.optional.behavior.play", name="BlocklyHappy")
