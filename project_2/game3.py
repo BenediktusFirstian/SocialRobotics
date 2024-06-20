@@ -133,7 +133,7 @@ def extract_value(frame):
     return None
 
 @inlineCallbacks
-def main(session, details):
+def game3(session):
     yield session.call("rom.optional.behavior.play", name="BlocklyStand")
     yield session.call("rom.optional.behavior.play", name="BlocklyWaveRightArm")
     yield session.call("rie.dialogue.config.language", lang="en")
@@ -157,6 +157,7 @@ def main(session, details):
             yield session.call("rie.dialogue.say",text="I will now repeat it")
         yield session.call("rie.dialogue.stop")
 
+    yield session.call("rom.optional.behavior.play", name="BlocklyStand")
     yield session.call("rie.dialogue.config.language", lang="en")
     yield session.call("rie.dialogue.say", text="Welcome to the exam mode, get ready to show me the aruco cards")
 
@@ -216,7 +217,7 @@ def main(session, details):
             frame = frames[0]
 
             value = extract_value(frame)
-            if value == 3:
+            if value == 4:
                 yield session.call("rom.optional.behavior.play", name="BlocklyApplause")
                 yield session.call("rie.dialogue.say", text="Correct! You learnt how to say, I am angry")
                 yield session.call("rie.dialogue.config.language", lang="nl")
@@ -231,7 +232,7 @@ def main(session, details):
 
     yield session.call("rie.dialogue.config.language", lang="en")
     yield session.call("rie.dialogue.say", text="Perfect! Now lastly")
-    yield scared(session)
+    yield happy(session)
     yield session.call("rie.dialogue.say", text="I am happy")
     yield session.call("rie.dialogue.config.language", lang="nl")
     yield session.call("rie.dialogue.say", text="In Dutch, it is Ik ben blij")
@@ -242,6 +243,12 @@ def main(session, details):
     yield session.call("rom.optional.behavior.play", name="BlocklyWaveRightArm")
 
     session.leave()  # Close the connection with the robot
+
+@inlineCallbacks
+def main(session, details):
+    yield session.call("rom.optional.behavior.play", name="BlocklyWaveRightArm")
+    game3(session)
+
 
 wamp = Component(
 	transports=[{
