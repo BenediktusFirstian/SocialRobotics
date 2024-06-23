@@ -161,6 +161,7 @@ def game3(session):
     yield session.call("rie.dialogue.config.language", lang="en")
     yield session.call("rie.dialogue.say", text="Welcome to the exam mode, get ready to show me the aruco cards")
 
+    # Simple question Sad
     while True:
         yield session.call("rie.dialogue.config.language", lang="en")
         yield session.call("rie.dialogue.say", text="Show me the card which means, I am sad")
@@ -184,6 +185,7 @@ def game3(session):
                 frame = None
                 frames = None
 
+    # Simple question Scared
     while True:
         yield session.call("rie.dialogue.config.language", lang="en")
         yield session.call("rie.dialogue.say", text="Show me the card which means, I am scared")
@@ -207,9 +209,58 @@ def game3(session):
                 frame = None
                 frames = None
 
+    # Complex question Happy
     while True:
         yield session.call("rie.dialogue.config.language", lang="en")
-        yield session.call("rie.dialogue.say", text="Show me the card which means, I am angry")
+        yield session.call("rie.dialogue.say", text="You received a surprise birthday gift from your best friend. What emotion would you feel?")
+
+        # Read the card data
+        frames = yield session.call("rie.vision.card.read")
+        if frames:
+            frame = frames[0]
+
+            value = extract_value(frame)
+            if value == 2:
+                yield session.call("rom.optional.behavior.play", name="BlocklyApplause")
+                yield session.call("rie.dialogue.say", text="Correct! You would feel Happy")
+                yield session.call("rie.dialogue.config.language", lang="nl")
+                yield session.call("rie.dialogue.say", text="Ik ben blij")
+                break
+            else:
+                yield session.call("rom.optional.behavior.play", name="BlocklyShrug")
+                yield session.call("rie.dialogue.config.language", lang="en")
+                yield session.call("rie.dialogue.say", text="Thats not correct, lets try that again")
+                frame = None
+                frames = None
+
+    # Complex question Sad
+    while True:
+        yield session.call("rie.dialogue.config.language", lang="en")
+        yield session.call("rie.dialogue.say", text="You see a friend at school who is sitting alone and crying. How do you think your friend feels?")
+
+        # Read the card data
+        frames = yield session.call("rie.vision.card.read")
+        if frames:
+            frame = frames[0]
+
+            value = extract_value(frame)
+            if value == 1:
+                yield session.call("rom.optional.behavior.play", name="BlocklyApplause")
+                yield session.call("rie.dialogue.say", text="Correct! You would feel sad")
+                yield session.call("rie.dialogue.config.language", lang="nl")
+                yield session.call("rie.dialogue.say", text="Ik ben verdrietig")
+                break
+            else:
+                yield session.call("rom.optional.behavior.play", name="BlocklyShrug")
+                yield session.call("rie.dialogue.config.language", lang="en")
+                yield session.call("rie.dialogue.say", text="Thats not correct, lets try that again")
+                frame = None
+                frames = None
+
+    # Complex question Angry
+    while True:
+        yield session.call("rie.dialogue.config.language", lang="en")
+        yield session.call("rie.dialogue.say", text="Your sibling breaks your favorite toy. How do you feel?")
 
         # Read the card data
         frames = yield session.call("rie.vision.card.read")
@@ -219,7 +270,7 @@ def game3(session):
             value = extract_value(frame)
             if value == 4:
                 yield session.call("rom.optional.behavior.play", name="BlocklyApplause")
-                yield session.call("rie.dialogue.say", text="Correct! You learnt how to say, I am angry")
+                yield session.call("rie.dialogue.say", text="Correct! You would feel angry")
                 yield session.call("rie.dialogue.config.language", lang="nl")
                 yield session.call("rie.dialogue.say", text="Ik ben boos")
                 break
@@ -231,15 +282,13 @@ def game3(session):
                 frames = None
 
     yield session.call("rie.dialogue.config.language", lang="en")
-    yield session.call("rie.dialogue.say", text="Perfect! Now lastly")
-    yield happy(session)
-    yield session.call("rie.dialogue.say", text="I am happy")
+    yield session.call("rie.dialogue.say", text="Phew, all done! I am happy, Remember! in Dutch it is")
     yield session.call("rie.dialogue.config.language", lang="nl")
-    yield session.call("rie.dialogue.say", text="In Dutch, it is Ik ben blij")
+    yield session.call("rie.dialogue.say", text="Ik ben blij")
 
     yield session.call("rom.optional.behavior.play", name="BlocklyStand")
     yield session.call("rie.dialogue.config.language", lang="en")
-    yield session.call("rie.dialogue.say", text="You now learnt emotions in dutch! congrats!")
+    yield session.call("rie.dialogue.say", text="You now learnt emotions in dutch! Thanks for Playing")
     yield session.call("rom.optional.behavior.play", name="BlocklyWaveRightArm")
 
     session.leave()  # Close the connection with the robot
@@ -248,7 +297,6 @@ def game3(session):
 def main(session, details):
     yield session.call("rom.optional.behavior.play", name="BlocklyWaveRightArm")
     game3(session)
-
 
 wamp = Component(
 	transports=[{
