@@ -82,3 +82,7 @@ ruff check .
 ## Authors
 
 Made in 2024 by [BenediktusFirstian](https://github.com/BenediktusFirstian) and [kaaaveh](https://github.com/kaaaveh).
+
+## License
+
+[MIT](LICENSE)
