@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "social-robotics"
+version = "1.0.0"
+description = "Interactive demos for a humanoid classroom robot: emotions, storytelling and language tutoring"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "BenediktusFirstian" }, { name = "kaaaveh" }]
+dependencies = ["autobahn[twisted,serialization]"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+include = ["social_robotics*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
